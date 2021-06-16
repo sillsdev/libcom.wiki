@@ -1,16 +1,19 @@
 
 
 ==Write the IDL file==
+
 Create an [[Creating IDL Files|IDL file]] that matches the header for the object.
 In Fieldworks, this may be done using the [[Creating Fieldworks IDL Files|Fieldworks specific method]].
 
 ==Generate the header file==
+
 Using [http://msdn2.microsoft.com/en-us/library/aa367300.aspx MIDL], a header file can be generated for the interface defined in an IDL file.
 MIDL can be invoked with a command like the following:
 
  C:\> midl /env win32 /tlb \u201cIBaz.tlb\u201d /h \u201cIBaz_idl.h\u201d IBaz.idl
 
 ==Basic COM methods==
+
 AddRef, Release and QueryInterface need to be implemented. In Fieldworks, this can be done by inheriting from the Unknown template class as follows:
 
  class VwGraphicsGTK : public COMBase::Unknown<IVwGraphicsGTK>
@@ -32,8 +35,10 @@ To use the generic factory, the following will have to be declared somewhere in 
  #define CLSID_VwGraphicsWin32 __uuidof(VwGraphicsWin32)
 
 ==Creating an instance==
+
 A CreateCom method is required to create an instace of the COM object. The following example is along the right lines, but may be lacking in exception safety.
 
+<pre>
  void VwGraphics::CreateCom(IUnknown *punkCtl, REFIID riid, void ** ppv)
  {
  	AssertPtr(ppv);
@@ -56,8 +61,10 @@ A CreateCom method is required to create an instace of the COM object. The follo
  
  	CheckHr(WarnHr(hr));
  }
+</pre>
 
 ==Obtaining an instance==
+
 Once the headers and implementation for the COM class are created, a class factory can be used to create an instance of the COM object. Note that the object created will actually be an instance of the interface class, eg. IVwGraphicsGTK instead of VwGraphicsGTK.
 
 DllMain must be invoked (only on Windows?):
