@@ -9,11 +9,11 @@ Documentation
   - [[Libcom Documentation]]
   - [[COM in Linux]]
   - [[Creating COM Objects]]
-  - [[Creating Fieldworks IDL Files]]
   - [[Generating components.map]]
   - [[Libcom usage example]]
   - [[ManagedComBridge]]
   - [[Widl]]
 
 FieldWorks-specific Documentation
+  - [[Creating Fieldworks IDL Files]]
   - [[Associating GUIDs with classes]]
