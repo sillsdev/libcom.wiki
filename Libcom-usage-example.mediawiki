@@ -194,9 +194,9 @@ Make a C++ file to implement the IBakery.idl interface.
  
   return S_OK;
  }
-</pre>
  
  ... definition of Bakery and CFactory methods in Bakery.h ...
+</pre>
 
 ====Create components.map====
 In Windows, COM servers are registered in the Windows Registry. libcom instead uses GUID to DLL mapping information recorded in a text file, components.map.
