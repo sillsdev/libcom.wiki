@@ -1,0 +1,5 @@
+To generate a components.map for libcom, do something like:
+
+ .../extract_iids.sh IFoo_idl.h | sed -e "s/.*)(\"//" -e "s/^[#/].*//" -e "s/\");/ libFoo.so/"
+
+
