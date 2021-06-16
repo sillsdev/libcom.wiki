@@ -1,0 +1,8 @@
+Fieldworks contains a file named common.idh, which contains macros for helping to create [[Creating IDL Files|IDL files]].
+To use this file, #include common.idh in an idl file. The following macros can then be used to generate a simple idl interface (Others are available, check Src/Generic/common.idh for details).
+
+ DeclareLibrary(name, ver, desc, libid)
+ DeclareInterface(cls, base, iid)
+ DeclareCoClass(name, clsid)
+
+
