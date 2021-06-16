@@ -1,0 +1,36 @@
+2007
+
+<b>While this may be interesting, it is outdated. I need to post a proper explanation of the current process.</b>
+<p>The core of [http://fieldworks.sil.org/ SIL FieldWorks] was written in C++. New development in FieldWorks is done in C#, and ties into the C++ core through COM.</p>
+<p>After much looking all over the Internet in January 2005, I basically concluded that not only does no one <em>use</em> COM in Linux, but no one wanted to (outside of big enterprise application ports to UNIX).</p>
+<p>When both porting FieldWorks to Linux and making it cross-platform, we lose access to Microsoft's COM implementation in Windows. We were originally going to use [http://www.swig.org SWIG] to generate C# wrappers around the C++ core libraries. All C++ methods would then be P/Invoked, and COM would be bypassed.</p>
+<p>Then I found that [http://jonathanchambers.blogspot.com Jonathan Chambers] had put a lot of good work into [http://www.mono-project.com/ Mono's] COM support. I was able to have a C# COM client access a C++ COM server in [http://www.mono-project.com/Mono:Windows Windows] using Mono.</p>
+<p><!--more--></p>
+<p>Mono 1.2.2's System.__ComObject DllImports ole32.dll for both [http://msdn.microsoft.com/library/default.asp?url=/library/en-us/com/html/0f171cf4-87b9-43a6-97f2-80ed344fe376.asp CoInitialize()] and [http://msdn.microsoft.com/library/default.asp?url=/library/en-us/com/html/7295a55b-12c7-4ed0-a7a4-9ecee16afdec.asp CoCreateInstance()]. That works great in Windows, where ole32.dll actually exists.</p>
+<p>There are a few ways to have an ole32.dll in Linux, including</p>
+<ul>
+	<li>Create our own ole32.dll</li>
+	<li>Use the native Windows ole32.dll using [http://wiki.winehq.org/NativeDcom Wine] (perhaps not freely distributable?)</li>
+	<li>Use something massive like [http://www.softwareag.com/Corporate/products/entirex/default.asp Software AG EntireX] or [http://www.mainsoft.com/products/mainwin.aspx Mainsoft MainWin] (not freely distributable)</li>
+	<li>Use the [http://www.winehq.org/ Wine] ole32.dll.so (as-is, or modified)</li>
+</ul>
+<p>The Wine ole32.dll.so was segfaulting when Mono was calling its CoInitialize. I wrote a C program to dlopen Wine 0.9.25's ole32.dll.so's CoInitialize, and it segfaulted in the same way. Wine's CoInitialize may need to be accessed in a different way. Or maybe I should install the whole of Wine, rather than just trying to compile and call into a specific DLL.</p>
+<p>A few years ago we had developed a small COM implementation for C++ COM clients to connect to C++ COM servers in Mac and Linux. This wasn't really polished up, and it's taken a while for us to get to the point where we need C++ COM support in Linux, though we are now starting to get some of the C++ core library code to compile.</p>
+<p>Using our own COM implementation, and for now some Wine headers, I have been able to make a C# COM client connect to a C++ COM server in Linux. I did this by doing the following:</p>
+<ul>
+	<li>Create an ole32.dll that symlinks to our COM implementation .so</li>
+	<li>Create a C++ COM server, libBaz.so that ties into our COM implementation</li>
+	<li>Create an .idl</li>
+	<li>Copy the IDL file to Windows to use midl and tlbimp</li>
+	<li>C:\> midl /mktyplib203 /env win32 /tlb "IBaz.tlb" /h "IBaz_idl.h" IBaz.idl</li>
+	<li>C:\> tlbimp IBaz.tlb /out:IBazMetadata.dll</li>
+	<li>Create a C# program, Client.exe, that references IBazMetadata.dll</li>
+	<li>$ g++ -I...wine/include/ -DINITGUID -shared -fpic Baz.cpp .../ole32dir/ole32.dll -o libBaz.so</li>
+	<li>$ gmcs Client.cs -r:IBazMetadata.dll</li>
+	<li>$ LD_PRELOAD=...ole32dir/ole32.dll:./libBaz.so [http://www.mono-project.com/Interop_with_Native_Libraries#Linux_Shared_Library_Search_Path LD_LIBRARY_PATH]=...ole32dir mono Client.exe</li>
+</ul>
+<p>The preloaded libBaz.so calls our ole32.dll's RegisterServer(), registering itself so it can be found by its GUIDs. Mono runs Client.exe. Client.exe creates a Baz, which it knows about because of the definitions in IBazMetadata.dll. IBazMetadata.dll just defines the class and has GUID information. Mono sees that it has GUIDs and creates a [http://msdn2.microsoft.com/en-us/library/8bwh56xe.aspx Runtime Callable Wrapper] (RCW) to bridge to the actual Baz implementation. Mono DllImports ole32.dll and calls CoInitialize() and CoCreateInstance(). Our ole32.dll accepts the correct GUID and gives access to the corresponding code in libBaz.so. Client.exe now works with Baz objects across these boundaries, with them appearing to Client.exe as though they were managed .NET objects.</p>
+<p>Still to do is to make our COM implementation work in the way the FieldWorks code is expecting, and to do a test involving actual FieldWorks C# and C++. I'd also like to isolate the needed Wine headers, or not use them at all.</p>
+<p>While learning about COM, I found that it was difficult to find an introduction to COM programming and IDL on the Internet, and the library didn't have any COM books. Eventually I found two good articles, complete with sample code, at [http://www.codeproject.com/ The Code Project]: [http://www.codeproject.com/com/comintro2.asp Introduction to COM Part II] and [http://www.codeproject.com/dotnet/cominterop.asp Understanding Classic COM Interoperability with .NET Applications]. Other useful links include [http://en.wikipedia.org/wiki/Component_object_model#Technical_details Wikipedia's COM article], MSDN's [http://msdn.microsoft.com/library/default.asp?url=/library/en-us/midl/midl/interface_definition_idl_file.asp IDL file] information, and the currently out of date but very relevant Mono [http://www.mono-project.com/COM_Interop COM Interop] page.</p>
+
+
