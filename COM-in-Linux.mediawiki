@@ -1,6 +1,5 @@
 2007
 
-<b>While this may be interesting, it is outdated. I need to post a proper explanation of the current process.</b>
 <p>The core of [http://fieldworks.sil.org/ SIL FieldWorks] was written in C++. New development in FieldWorks is done in C#, and ties into the C++ core through COM.</p>
 <p>After much looking all over the Internet in January 2005, I basically concluded that not only does no one <em>use</em> COM in Linux, but no one wanted to (outside of big enterprise application ports to UNIX).</p>
 <p>When both porting FieldWorks to Linux and making it cross-platform, we lose access to Microsoft's COM implementation in Windows. We were originally going to use [http://www.swig.org SWIG] to generate C# wrappers around the C++ core libraries. All C++ methods would then be P/Invoked, and COM would be bypassed.</p>
