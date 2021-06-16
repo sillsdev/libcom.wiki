@@ -7,10 +7,12 @@ In Fieldworks, this may be done using the [[Creating Fieldworks IDL Files|Fieldw
 ==Generate the header file==
 Using [http://msdn2.microsoft.com/en-us/library/aa367300.aspx MIDL], a header file can be generated for the interface defined in an IDL file.
 MIDL can be invoked with a command like the following:
+
  C:\> midl /env win32 /tlb \u201cIBaz.tlb\u201d /h \u201cIBaz_idl.h\u201d IBaz.idl
 
 ==Basic COM methods==
 AddRef, Release and QueryInterface need to be implemented. In Fieldworks, this can be done by inheriting from the Unknown template class as follows:
+
  class VwGraphicsGTK : public COMBase::Unknown<IVwGraphicsGTK>
 
 ==Generic Factory==
