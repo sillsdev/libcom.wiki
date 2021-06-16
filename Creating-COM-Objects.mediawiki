@@ -76,6 +76,7 @@ DllMain must be invoked (only on Windows?):
 
 '''Note: This should be done with CoCreateInstance'''
 
+<pre>
  try
  {	
  	IClassFactory* pFact = 0;
@@ -97,5 +98,4 @@ DllMain must be invoked (only on Windows?):
  {
  	std::cerr << "Unknown Exception:\n";
  }
- 
-
+</pre>
