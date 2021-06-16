@@ -36,6 +36,7 @@ To do this, do the following:
 ====Creating IBakeryMetadata.dll, IBakery_idl.h, and IBakery_GUIDs.cpp====
 Create an IDL file:
 
+<pre>
  // IBakery.idl
   
  import "oaidl.idl";
@@ -67,22 +68,26 @@ Create an IDL file:
    [default] interface IBakery;
   }
  }
+</pre>
 
 In Windows, process the IDL file into _idl.h and TLB files:
  Windows$ midl /Oicf /env win32 /tlb IBakery.tlb /h IBakery_idl.h IBakery.idl
 Also in Windows, process the TLB into an interop assembly:
  Windows$ tlbimp IBakery.tlb /out:IBakeryMetadata.dll
 Process the _idl.h file to make it compatible with libcom:
+<pre>
  $ sed -e '
     /EXTERN_C const \(IID\|CLSID\|LIBID\|DIID\) \(IID\|CLSID\|LIBID\|DIID\)_\(..*\);/{
      s//#define \2_\3 __uuidof(\3)/
     }
    ' IBakery_idl-original.h > IBakery_idl.h
+</pre>
 This changes things like
  EXTERN_C const IID IID_IBakery;
 to
  #define IID_IBakery __uuidof(IBakery)
 Generate GUIDs that will work without Microsoft's compiler:
+<pre>
  echo "#include \"IBakery_idl.h\"" > IBakery_GUIDs.cpp
  sed -n -e '
   /MIDL_INTERFACE("/{
@@ -106,14 +111,18 @@ Generate GUIDs that will work without Microsoft's compiler:
    p
   }
   ' IBakery_idl.h >> IBakery_GUIDs.cpp
+</pre>
 This produces a short file such as
+<pre>
  #include "IBakery_idl.h"
  template<> const GUID __uuidof(IBakery)("cbdb8382-a142-489a-8831-2b60069d2841");
  template<> const GUID __uuidof(Bakery)("01fe1db4-5cfc-482b-9aae-266d94f5ece8");
+</pre>
 Processing the _idl.h can be done automatically in the build process using scripts in our source repository.
 
 ====Creating Bakery.h, Bakery.cpp====
 IBakery is defined in IBakery_idl.h. Make a C++ header file to define Bakery.
+<pre>
  // Bakery.h
  
  #include "IBakery_idl.h"
@@ -157,8 +166,10 @@ IBakery is defined in IBakery_idl.h. Make a C++ header file to define Bakery.
  private:
   volatile LONG m_referenceCount;
  };
+</pre>
 
 Make a C++ file to implement the IBakery.idl interface.
+<pre>
  // Bakery.cpp
  
  #include "Bakery.h"
@@ -183,8 +194,9 @@ Make a C++ file to implement the IBakery.idl interface.
  
   return S_OK;
  }
+</pre>
  
- ... definiton of Bakery and CFactory methods in Bakery.h ...
+ ... definition of Bakery and CFactory methods in Bakery.h ...
 
 ====Create components.map====
 In Windows, COM servers are registered in the Windows Registry. libcom instead uses GUID to DLL mapping information recorded in a text file, components.map.
@@ -192,6 +204,7 @@ In Windows, COM servers are registered in the Windows Registry. libcom instead u
 ==Access C# COM server from C++==
 ===Create a C# COM server===
 Put attributes on the interface, interface methods, and class.
+<pre>
  // Jar.cs
  
  using System;
@@ -221,6 +234,7 @@ Put attributes on the interface, interface methods, and class.
    private int m_numberCookies;
   }
  }
+</pre>
 
 ===Create C++ headers for the C# class===
 Build and copy the Jar.dll assembly to Windows.
@@ -239,6 +253,7 @@ Bakery.cpp #includes jar.tlh.
 Process jar.tlh to produce Jar_GUIDs.cpp.
 
 ==Create test program==
+<pre>
  // TestProgram.cs
  using System;
  using System.Runtime.InteropServices;
@@ -260,6 +275,7 @@ Process jar.tlh to produce Jar_GUIDs.cpp.
    System.Console.WriteLine("Number of cookies baked: " + bakery.getNumberCookiesBaked());
   }
  }
+</pre>
 ==Compiling==
  $ g++ -I.../libcom-headers -c Bakery.cpp
  $ g++ -I.../libcom-headers -c IBakery_GUIDs.cpp
