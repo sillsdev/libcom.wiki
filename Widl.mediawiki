@@ -1,0 +1,8 @@
+'''widl''' is a Wine tool to compile IDL files on Linux. It is based on MIDL. widl is included in the Wine development package.
+
+Changed common.h to accomodate for:
+* Typelib stuff doesn't work - remove it
+* void* doesn't work (int does)
+* Quotes around guids in interface headers don't work
+
+
