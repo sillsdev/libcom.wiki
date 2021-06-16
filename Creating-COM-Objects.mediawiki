@@ -15,6 +15,7 @@ AddRef, Release and QueryInterface need to be implemented. In Fieldworks, this c
 
 ==Generic Factory==
 A static instance of GenericFactory must be created in the COM class implementation as follows:
+
  static GenericFactory g_fact(
  	_T("SIL.Text.VwGraphicsWin32"),
  	&CLSID_VwGraphicsWin32,
@@ -23,12 +24,14 @@ A static instance of GenericFactory must be created in the COM class implementat
  	&VwGraphics::CreateCom);
 
 To use the generic factory, the following will have to be declared somewhere in the program:
+
  typedef class VwGraphicsWin32 VwGraphicsWin32;
  template<> GUID __uuidof(VwGraphicsWin32)("3c908d4c-93e3-420e-aeef-2749133675d1"); // < Should come from LanguageTlb
  #define CLSID_VwGraphicsWin32 __uuidof(VwGraphicsWin32)
 
 ==Creating an instance==
 A CreateCom method is required to create an instace of the COM object. The following example is along the right lines, but may be lacking in exception safety.
+
  void VwGraphics::CreateCom(IUnknown *punkCtl, REFIID riid, void ** ppv)
  {
  	AssertPtr(ppv);
@@ -63,6 +66,7 @@ DllMain must be invoked (only on Windows?):
  DllMain(0, DLL_PROCESS_DETACH, 0) ? 0 : 1;
 
 '''Note: This should be done with CoCreateInstance'''
+
  try
  {	
  	IClassFactory* pFact = 0;
