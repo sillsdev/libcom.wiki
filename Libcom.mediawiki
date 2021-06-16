@@ -1,0 +1,12 @@
+The libcom COM support library implements a subset of Microsoft COM (Component Object Model) and supports both C++ and C# (via [http://www.mono-project.com/Main_Page Mono]) COM clients and servers on Linux. libcom is similar to <code>ole32.dll</code> in Windows.
+libcom was developed by [http://www.sil.org/ SIL International] and is licensed under the LGPL.
+
+An additional library that allows libcom to create managed mono COM objects from a native application is called [[ManagedComBridge]] (<code>libManagedComBridge.so</code>) this is similar to <code>mscoree.dll</code> in Windows.
+__TOC__
+
+==Documentation==
+See [[libcom Documentation]].
+==Requirements==
+libcom requires icu-config, such as from Ubuntu package libicu-dev.
+
+
