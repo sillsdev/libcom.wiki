@@ -6,19 +6,19 @@ ManagedComBridge is a library the implements a special COM object, that can be u
 Some example lines from the components.map file.
 
 
-<code>
+<pre>
  # managed-com-bridge: MyDotNetClass
  0490e147-f2d2-4909-a4b8-3533d2f264d0 libManagedComBridge.so TestComObject.dll TestComObject.MyDotNetClass
  
  # managed-com-bridge: IMyDotNetInterface
  03ad5d2d-2afd-439f-8713-a4ec0705b4d9 libManagedComBridge.so
-</code>
+</pre>
 
 This example shows a Managed declared interface IMyDotNetInterface and a Managed defined interface MyDotNetClass
 
 And here is some example C++ code which shows it being used.
 
-<code>
+<pre>
  TestComObject::IMyDotNetInterface *ptrMyDotNetInterface = NULL;
  if (S_OK != ::CoCreateInstance(TestComObject::CLSID_MyDotNetClass, NULL, CLSCTX_ALL, TestComObject::IID_IMyDotNetInterface, (void **)&ptrMyDotNetInterface))
  {
@@ -27,7 +27,7 @@ And here is some example C++ code which shows it being used.
  }
  ptrMyDotNetInterface->ShowCOMDialog();
  ptrMyDotNetInterface->Release();
-</code>
+</pre>
 
 
 You will also need to include the .tlh file for the COM object (so the C/C++ can know about IID ect..., when using MSVC one can just use a #import and name the type lib (.tlb)) 
